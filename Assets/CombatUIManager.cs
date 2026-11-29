@@ -155,6 +155,7 @@ public class CombatUIManager : MonoBehaviour
 
             Debug.Log($"[UpdateAbilityButtons] " +
                 $"currentPlayer={currentPlayer.Name}, " +
+
                 $"Total abilities in currentPlayer: {currentPlayer.GetAbilityCount()}, " +
                 $"UI buttons available: {abilityButtons.Length}");
 
