@@ -1,9 +1,8 @@
 using UnityEngine;
 
-public interface IDoorInteractable
+public interface IDoorInteractable : IInteractable
 {
-    Vector3Int GetGridPosition();
-    float GetInteractionRange();
-    string GetInteractionPrompt();
-    void Interact(BoxMover player);
+    bool IsOpen { get; }
+    void OpenDoor();
+    void CloseDoor();
 }

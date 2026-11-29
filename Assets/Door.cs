@@ -108,7 +108,7 @@ public class Door : MonoBehaviour, IDoorInteractable
     public bool IsOpen => isOpen;
 
     // IInteractable Implementation
-    public void Interact(BoxMover player)
+    public void Interact(ICombatant interactor)
     {
         Debug.Log("Door.Interact() called!");
         ToggleDoor();
