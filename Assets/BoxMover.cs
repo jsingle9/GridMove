@@ -257,6 +257,11 @@ public class BoxMover : MonoBehaviour, ICombatant, IEquipmentUser
                 }
             }
         }
+        else
+        {
+            // Clear telegraph when NOT targeting
+            spellTelegrapher.Clear();
+        }
 
         if(GameStateManager.Instance.CurrentGameState == GameState.Combat)
         {

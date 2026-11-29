@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: slashing_telegraph
   m_EditorClassIdentifier: Assembly-CSharp::TelegraphStyle
   tilePrefab: {fileID: 6577269577250293989, guid: e9860628ca72b42c9aeb092822dcfd90, type: 3}
-  color: {r: 1, g: 0.3, b: 0.1, a: 0.5}
+  color: {r: 1, g: 0.3, b: 0.1, a: 1}
   scale: {x: 1, y: 1, z: 1}
   duration: 1.8
