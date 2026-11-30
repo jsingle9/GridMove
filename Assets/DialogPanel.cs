@@ -26,6 +26,7 @@ public class DialogPanel : MonoBehaviour
             return;
         }
         Instance = this;
+        Debug.Log("[DialogPanel] DialogPanel.Instance initialized!");
     }
 
     void Start()
