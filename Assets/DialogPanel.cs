@@ -2,6 +2,7 @@ using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 using System.Collections.Generic;
+using UnityEngine.EventSystems;
 
 public class DialogPanel : MonoBehaviour
 {
@@ -12,6 +13,7 @@ public class DialogPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI dialogText;
     [SerializeField] private Transform choicesContainer;
     [SerializeField] private GameObject choicePrefab;
+    [SerializeField] private Button closeButton;  // <-- NEW: Assign the close button in inspector
 
     private DialogData currentDialog;
     private List<GameObject> choiceButtons = new List<GameObject>();
@@ -33,6 +35,10 @@ public class DialogPanel : MonoBehaviour
     {
         if (dialogPanelGO != null)
             dialogPanelGO.SetActive(false);
+
+        // Wire up close button if assigned
+        if (closeButton != null)
+            closeButton.onClick.AddListener(CloseDialog);
     }
 
     void Update()
@@ -81,6 +87,9 @@ public class DialogPanel : MonoBehaviour
         currentDialog = dialog;
         isDialogOpen = true;
         selectedChoiceIndex = 0;
+
+        // Clear EventSystem focus so our button can be clicked
+        EventSystem.current.SetSelectedGameObject(null);
 
         // Show panel
         if (dialogPanelGO != null)
@@ -168,12 +177,22 @@ public class DialogPanel : MonoBehaviour
         if (dialogText != null)
             dialogText.text = choice.responseText;
 
-        // After showing response, close dialog after a delay
-        Invoke(nameof(CloseDialog), 2f);
+        // Clear old choices
+        foreach (var choiceGO in choiceButtons)
+        {
+            Destroy(choiceGO);
+        }
+        choiceButtons.Clear();
+
+        selectedChoiceIndex = 0;
+
+        Debug.Log("[DialogPanel] Response shown. Close button remains visible.");
     }
 
     public void CloseDialog()
     {
+        CancelInvoke(nameof(CloseDialog)); // Cancel any pending close
+
         isDialogOpen = false;
 
         if (dialogPanelGO != null)
