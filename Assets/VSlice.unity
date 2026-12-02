@@ -23345,7 +23345,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2224441909523504733, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 220
+      value: 320
       objectReference: {fileID: 0}
     - target: {fileID: 2224441909523504733, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -23363,6 +23363,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2573862623114207061, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -320
+      objectReference: {fileID: 0}
+    - target: {fileID: 2573862623114207061, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 170
+      objectReference: {fileID: 0}
     - target: {fileID: 3993497425665113929, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
       propertyPath: m_Name
       value: DialogPanel
@@ -23370,6 +23378,10 @@ PrefabInstance:
     - target: {fileID: 3993497425665113929, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
       propertyPath: m_IsActive
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5151503101657787801, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
+      propertyPath: m_Name
+      value: CloseText
       objectReference: {fileID: 0}
     - target: {fileID: 6540981609230425238, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
       propertyPath: m_text
@@ -23387,11 +23399,26 @@ PrefabInstance:
       propertyPath: m_hasFontAssetChanged
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8410427138877651430, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
+      propertyPath: closeButton
+      value: 
+      objectReference: {fileID: 7763986845791537368}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
+--- !u!114 &7763986845791537368 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8038987416729031086, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
+  m_PrefabInstance: {fileID: 7763986845791537367}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
 --- !u!1001 &8053484545600390823
 PrefabInstance:
   m_ObjectHideFlags: 0
