@@ -28,6 +28,11 @@ MonoBehaviour:
   saveAbility: 1
   upcastDamageBonus: 
   damageType: movement_reduction
+  damageAmount: 0
+  movementBonus: 0
+  armorBonus: 0
+  movementReduction: 0
+  duration: 1
   failureEffect: 
   requiresSave: 1
   saveDC: 0

@@ -8,5 +8,6 @@ public enum SpellEffectType
     AreaDamage,
     Teleport,
     Utility,
-    AttackWithSave
+    AttackWithSave,
+    DamageWithToHit
 }

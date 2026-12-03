@@ -16,6 +16,12 @@ public class MovementReduction : StatusEffect
     public override void OnApply(ICombatant target)
     {
         originalSpeed = target.Speed;
+
+        // if movementReduction not set in inspector, then make target lose all movement
+        // we are essentually making the default case complete loss of movement.
+        if(movementReduction == 0)
+            target.Speed = 0;
+
         target.Speed = Mathf.Max(0, target.Speed - movementReduction);
         Debug.Log($"[MovementReduction.OnApply] {target.Name} immobilized. Speed: {originalSpeed} → {target.Speed}, Duration: {RemainingTurns}");
     }

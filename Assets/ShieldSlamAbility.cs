@@ -58,5 +58,15 @@ public class ShieldSlamAbility : Ability
             $"{AbilityName}: {target.Name} STR save {roll} + {strMod} = {total} vs DC {SaveDC} " +
             $"=> {(saveSuccess ? "SUCCESS (half damage)" : "FAIL")} | push {pushTiles} | damage {damage} (base 2d8={baseDamage}) | moved={pushed}"
         );
+
+        // Log to combat UI
+        string saveResult = saveSuccess ? $"saved vs DC {SaveDC}" : $"failed save vs DC {SaveDC}";
+        CombatUIManager.Instance?.LogAbilityDamage(
+            user.Name,
+            AbilityName,
+            target.Name,
+            damage,
+            $"({saveResult}, pushed {pushTiles})"
+        );
     }
 }
