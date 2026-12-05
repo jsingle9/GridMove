@@ -20,7 +20,10 @@ public class TargetingSystem
         data.preferredTargetCell = gridPos;
         data.tile = grid.GetNodeFromWorld(grid.GridToWorld(gridPos));
 
-        Debug.Log($"[ResolveTarget] Click at world {worldClick}, grid {gridPos}, targeting mode: {ability.targetingMode}");
+        Debug.Log($"[ResolveTarget] ===== START =====");
+        Debug.Log($"[ResolveTarget] Ability: {ability?.AbilityName ?? "NULL"}");
+        Debug.Log($"[ResolveTarget] Targeting mode: {ability?.targetingMode}");
+        Debug.Log($"[ResolveTarget] Click at world {worldClick}, grid {gridPos}");
 
         // Heal special case (keep if you added it)
         if (ability is HealAbility)
@@ -38,47 +41,68 @@ public class TargetingSystem
         }
 
         ICombatant occupant = grid.GetOccupant(gridPos);
-        Debug.Log($"[ResolveTarget] Occupant at {gridPos}: {occupant?.Name ?? "null"}");
+        Debug.Log($"[ResolveTarget] GetOccupant at {gridPos}: {occupant?.Name ?? "NULL"}");
 
         // NEW: multi-tile fallback
         if (occupant == null)
         {
+            Debug.Log($"[ResolveTarget] No occupant at clicked cell, checking multi-tile units...");
             List<ICombatant> valid = GetValidTargets(ability, user);
+            Debug.Log($"[ResolveTarget] Valid targets count: {valid?.Count ?? 0}");
+
             foreach (var t in valid)
             {
+                Debug.Log($"[ResolveTarget]   Checking {t.Name} occupied cells...");
                 var occ = t.GetOccupiedCells();
-                if (occ != null && occ.Contains(gridPos))
+                if (occ != null)
                 {
-                    occupant = t;
-                    break;
+                    Debug.Log($"[ResolveTarget]   {t.Name} occupies {occ.Count} cells: {string.Join(", ", occ)}");
+                    if (occ.Contains(gridPos))
+                    {
+                        occupant = t;
+                        Debug.Log($"[ResolveTarget]   FOUND! {t.Name} occupies clicked cell");
+                        break;
+                    }
                 }
             }
         }
 
+        Debug.Log($"[ResolveTarget] Final occupant: {occupant?.Name ?? "NULL"}");
+
         if (occupant != null)
         {
+            Debug.Log($"[ResolveTarget] Occupant type: {occupant.GetType().Name}");
+            Debug.Log($"[ResolveTarget] User type: {user.GetType().Name}");
             Debug.Log($"[ResolveTarget] Checking targeting mode: {ability.targetingMode}");
 
             switch (ability.targetingMode)
             {
                 case TargetingMode.Self:
+                    Debug.Log($"[ResolveTarget]   Mode: SELF - occupant == user? {occupant == user}");
                     if (occupant == user) data.primaryTarget = occupant;
                     break;
                 case TargetingMode.Ally:
-                    if (IsAlly(user, occupant)) data.primaryTarget = occupant;
+                    bool isAlly = IsAlly(user, occupant);
+                    Debug.Log($"[ResolveTarget]   Mode: ALLY - IsAlly({user.Name}, {occupant.Name})? {isAlly}");
+                    if (isAlly) data.primaryTarget = occupant;
                     break;
                 case TargetingMode.AllyOrSelf:
-                    if (occupant == user || IsAlly(user, occupant)) data.primaryTarget = occupant;
+                    bool isSelf = occupant == user;
+                    bool isAlly2 = IsAlly(user, occupant);
+                    Debug.Log($"[ResolveTarget]   Mode: ALLYORSELF - isSelf? {isSelf}, IsAlly? {isAlly2}");
+                    if (isSelf || isAlly2) data.primaryTarget = occupant;
                     break;
                 case TargetingMode.Enemy:
-                    if (IsEnemy(user, occupant)) data.primaryTarget = occupant;
+                    bool isEnemy = IsEnemy(user, occupant);
+                    Debug.Log($"[ResolveTarget]   Mode: ENEMY - IsEnemy({user.Name}, {occupant.Name})? {isEnemy}");
+                    if (isEnemy) data.primaryTarget = occupant;
                     break;
                 case TargetingMode.Area:
+                    Debug.Log($"[ResolveTarget]   Mode: AREA - setting as primaryTarget");
                     data.primaryTarget = occupant;
                     break;
             }
-            Debug.Log($"[ResolveTarget] After switch, primaryTarget: {data.primaryTarget?.Name ?? "null"}");
-
+            Debug.Log($"[ResolveTarget] After switch, primaryTarget: {data.primaryTarget?.Name ?? "NULL"}");
         }
 
         // Handle cone spells
@@ -104,7 +128,7 @@ public class TargetingSystem
             if (data.unitsInArea.Count > 0)
                 data.primaryTarget = data.unitsInArea[0];
 
-            Debug.Log($"[ResolveTarget] Returning with primaryTarget: {data.primaryTarget?.Name ?? "null"}");
+            Debug.Log($"[ResolveTarget] Returning with primaryTarget: {data.primaryTarget?.Name ?? "NULL"}");
             return data;
         }
 
@@ -114,6 +138,7 @@ public class TargetingSystem
         else if (data.primaryTarget != null)
             data.unitsInArea.Add(data.primaryTarget);
 
+        Debug.Log($"[ResolveTarget] ===== END ===== primaryTarget: {data.primaryTarget?.Name ?? "NULL"}");
         return data;
     }
 

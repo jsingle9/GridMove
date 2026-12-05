@@ -1,102 +1,131 @@
 using UnityEngine;
-using System.Collections.Generic;
+using UnityEngine.InputSystem;
 
 public class InteractionSystem : MonoBehaviour
 {
-    [SerializeField] private float defaultInteractionRange = 1.5f;
-    private List<IInteractable> interactablesInRange = new List<IInteractable>();
-    private IInteractable currentTarget;
-    private GridController grid;
-    private ICombatant player;
-    public static InteractionSystem Instance;
+    public static InteractionSystem Instance { get; private set; }
 
-    void Awake()
+    [SerializeField] private float interactionRange = 2f;
+    private ICombatant player;
+    private IInteractable nearestInteractable;
+    private GridController grid;
+
+    private void Awake()
     {
-        if(Instance == null)
-            Instance = this;
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
     }
 
-    void Start()
+    private void Start()
     {
         grid = FindFirstObjectByType<GridController>();
-        player = FindFirstObjectByType<BoxMover>();
+
+        if (PartyManager.Instance != null)
+            player = PartyManager.Instance.ActiveMember as ICombatant;
     }
 
-    void Update()
+    private void Update()
     {
-        UpdateNearbyInteractables();
-
-        // Press S or F to interact
-        if (Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.S))
+        if (GameStateManager.Instance?.CurrentGameState == GameState.FreeExplore)
         {
-            AttemptInteraction();
+            UpdateNearbyInteractables();
         }
     }
 
-    void UpdateNearbyInteractables()
+    private void UpdateNearbyInteractables()
     {
-        interactablesInRange.Clear();
+        if (player == null || grid == null)
+            return;
 
-        if(player == null || grid == null) return;
+        Vector3 playerPos = player.GetWorldPosition();
 
-        Vector3 playerWorldPos = player.GetWorldPosition();
-        Vector3Int playerGridPos = grid.WorldToGrid(playerWorldPos);
+        // Find all doors nearby
+        Door[] doors = FindObjectsByType<Door>(FindObjectsSortMode.None);
 
-        // Find all Doors
-        Door[] allDoors = FindObjectsByType<Door>(FindObjectsSortMode.None);
-        foreach(Door door in allDoors)
+        // Find all NPCs nearby
+        NPC[] npcs = FindObjectsByType<NPC>(FindObjectsSortMode.None);
+
+        IInteractable closest = null;
+        float closestDist = interactionRange;
+
+        foreach (Door door in doors)
         {
-            Vector3Int doorGridPos = door.GetGridPosition();
-            int distance = Mathf.Abs(playerGridPos.x - doorGridPos.x) +
-                          Mathf.Abs(playerGridPos.y - doorGridPos.y);
-
-            if(distance <= (int)door.GetInteractionRange())
+            float dist = Vector3.Distance(playerPos, door.transform.position);
+            if (dist < closestDist && door is IInteractable interactable)
             {
-                interactablesInRange.Add(door);
+                closest = interactable;
+                closestDist = dist;
             }
         }
 
-        // Find all NPCs
-        NPC[] allNPCs = FindObjectsByType<NPC>(FindObjectsSortMode.None);
-        foreach(NPC npc in allNPCs)
+        foreach (NPC npc in npcs)
         {
-            Vector3Int npcGridPos = npc.GetGridPosition();
-            int distance = Mathf.Abs(playerGridPos.x - npcGridPos.x) +
-                          Mathf.Abs(playerGridPos.y - npcGridPos.y);
-
-            if(distance <= (int)npc.GetInteractionRange())
+            float dist = Vector3.Distance(playerPos, npc.transform.position);
+            if (dist < closestDist && npc is IInteractable interactable)
             {
-                interactablesInRange.Add(npc);
+                closest = interactable;
+                closestDist = dist;
             }
         }
 
-        // Set closest as current target
-        currentTarget = interactablesInRange.Count > 0 ? interactablesInRange[0] : null;
+        nearestInteractable = closest;
 
-        if(currentTarget != null)
+        if (nearestInteractable != null)
         {
-            Debug.Log($"Press F or S to {currentTarget.GetInteractionPrompt()}");
+            Debug.Log($"Nearest interactable: {nearestInteractable}");
         }
     }
 
+    /// <summary>
+    /// PUBLIC: Called by InteractionInputHandler when F key is pressed
+    /// </summary>
     public void AttemptInteraction()
     {
-        if(currentTarget == null)
+        if (nearestInteractable == null)
         {
-            Debug.Log("Nothing to interact with");
+            Debug.Log("No interactable nearby");
             return;
         }
 
-        currentTarget.Interact(player);
+        Debug.Log($"Interacting with: {nearestInteractable}");
+        nearestInteractable.Interact(player);
     }
 
+    /// <summary>
+    /// PUBLIC: Check if there's an interactable in range (used by InteractionPromptUI)
+    /// </summary>
     public bool HasInteractableInRange()
     {
-        return currentTarget != null;
+        return nearestInteractable != null;
     }
 
+    /// <summary>
+    /// PUBLIC: Get the prompt text for the current interactable (used by InteractionPromptUI)
+    /// </summary>
     public string GetCurrentInteractionPrompt()
     {
-        return currentTarget != null ? currentTarget.GetInteractionPrompt() : "";
+        if (nearestInteractable == null)
+            return "Interact";
+
+        // Return different prompts based on interactable type
+        if (nearestInteractable is Door door)
+            return "Open Door";
+        else if (nearestInteractable is NPC npc)
+            return $"Talk to {npc.NpcName}";
+
+        return "Interact";
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (player != null)
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawWireSphere(player.GetWorldPosition(), interactionRange);
+        }
     }
 }
