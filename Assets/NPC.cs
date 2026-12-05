@@ -10,6 +10,7 @@ public class NPC : MonoBehaviour, INPCInteractable
     private SpriteRenderer spriteRenderer;
 
     [SerializeField] private DialogData dialog;
+    public string NpcName => npcName;
 
     void Awake()
     {

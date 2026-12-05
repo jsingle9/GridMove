@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5acee7a2ed57e42a09b86f63ce815eb6, type: 3}
   m_Name: bless
   m_EditorClassIdentifier: Assembly-CSharp::SpellDefinition
-  spellId: 
-  displayName: 
-  description: 
+  spellId: bless
+  displayName: bless
+  description: Give up to 3 allies a 1d4 to hit and saving throw bonus.
   spellLevel: 1
   targetingMode: 5
   range: 6
@@ -28,7 +28,13 @@ MonoBehaviour:
   saveAbility: 4
   upcastDamageBonus: 
   damageType: 
+  damageAmount: 0
+  movementBonus: 0
+  armorBonus: 0
+  movementReduction: 0
+  duration: 0
   failureEffect: 
   requiresSave: 0
   saveDC: 8
   icon: {fileID: 0}
+  telegraphStyle: {fileID: 0}

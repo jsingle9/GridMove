@@ -3,6 +3,7 @@ using TMPro;
 using UnityEngine.UI;
 using System.Collections.Generic;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 
 public class DialogPanel : MonoBehaviour
 {
@@ -13,7 +14,7 @@ public class DialogPanel : MonoBehaviour
     [SerializeField] private TextMeshProUGUI dialogText;
     [SerializeField] private Transform choicesContainer;
     [SerializeField] private GameObject choicePrefab;
-    [SerializeField] private Button closeButton;  // <-- NEW: Assign the close button in inspector
+    [SerializeField] private Button closeButton;
 
     private DialogData currentDialog;
     private List<GameObject> choiceButtons = new List<GameObject>();
@@ -36,7 +37,6 @@ public class DialogPanel : MonoBehaviour
         if (dialogPanelGO != null)
             dialogPanelGO.SetActive(false);
 
-        // Wire up close button if assigned
         if (closeButton != null)
             closeButton.onClick.AddListener(CloseDialog);
     }
@@ -46,8 +46,8 @@ public class DialogPanel : MonoBehaviour
         if (!isDialogOpen)
             return;
 
-        // Arrow keys to navigate choices
-        if (Input.GetKeyDown(KeyCode.UpArrow))
+        // Use InputSystem instead of old Input class
+        if (Keyboard.current.upArrowKey.wasPressedThisFrame)
         {
             selectedChoiceIndex--;
             if (selectedChoiceIndex < 0)
@@ -55,7 +55,7 @@ public class DialogPanel : MonoBehaviour
             UpdateChoiceHighlight();
         }
 
-        if (Input.GetKeyDown(KeyCode.DownArrow))
+        if (Keyboard.current.downArrowKey.wasPressedThisFrame)
         {
             selectedChoiceIndex++;
             if (selectedChoiceIndex >= choiceButtons.Count)
@@ -63,14 +63,12 @@ public class DialogPanel : MonoBehaviour
             UpdateChoiceHighlight();
         }
 
-        // Enter to select choice
-        if (Input.GetKeyDown(KeyCode.Return))
+        if (Keyboard.current.enterKey.wasPressedThisFrame)
         {
             SelectChoice(selectedChoiceIndex);
         }
 
-        // Escape to close dialog
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             CloseDialog();
         }
@@ -88,22 +86,17 @@ public class DialogPanel : MonoBehaviour
         isDialogOpen = true;
         selectedChoiceIndex = 0;
 
-        // Clear EventSystem focus so our button can be clicked
         EventSystem.current.SetSelectedGameObject(null);
 
-        // Show panel
         if (dialogPanelGO != null)
             dialogPanelGO.SetActive(true);
 
-        // Set NPC name
         if (npcNameText != null)
             npcNameText.text = dialog.npcName;
 
-        // Set dialog text
         if (dialogText != null)
             dialogText.text = dialog.initialText;
 
-        // Create choice buttons
         CreateChoices(dialog.choices);
 
         Debug.Log($"[DialogPanel] Showing dialog for {dialog.npcName}");
@@ -111,7 +104,6 @@ public class DialogPanel : MonoBehaviour
 
     private void CreateChoices(List<DialogChoice> choices)
     {
-        // Clear old choices
         foreach (var choiceGO in choiceButtons)
         {
             Destroy(choiceGO);
@@ -124,7 +116,6 @@ public class DialogPanel : MonoBehaviour
             return;
         }
 
-        // Create new choice buttons
         for (int i = 0; i < choices.Count; i++)
         {
             GameObject choiceGO = Instantiate(choicePrefab, choicesContainer);
@@ -151,11 +142,10 @@ public class DialogPanel : MonoBehaviour
             Button button = choiceButtons[i].GetComponent<Button>();
             if (button != null)
             {
-                // Highlight selected choice
                 ColorBlock colors = button.colors;
                 if (i == selectedChoiceIndex)
                 {
-                    colors.normalColor = new Color(1f, 1f, 0.5f); // Yellow highlight
+                    colors.normalColor = new Color(1f, 1f, 0.5f);
                 }
                 else
                 {
@@ -173,11 +163,9 @@ public class DialogPanel : MonoBehaviour
 
         DialogChoice choice = currentDialog.choices[choiceIndex];
 
-        // Show response
         if (dialogText != null)
             dialogText.text = choice.responseText;
 
-        // Clear old choices
         foreach (var choiceGO in choiceButtons)
         {
             Destroy(choiceGO);
@@ -191,7 +179,7 @@ public class DialogPanel : MonoBehaviour
 
     public void CloseDialog()
     {
-        CancelInvoke(nameof(CloseDialog)); // Cancel any pending close
+        CancelInvoke(nameof(CloseDialog));
 
         isDialogOpen = false;
 
