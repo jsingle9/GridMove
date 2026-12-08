@@ -21,7 +21,19 @@ public class BoxMover : MonoBehaviour, ICombatant, IEquipmentUser
     public bool HasMove { get; set; }
     public bool HasAction { get; set; }
     public bool HasBonusAction { get; set; }
-    public int RemainingMovement { get; set; }
+    private int _remainingMovement;
+    public int RemainingMovement
+    {
+        get => _remainingMovement;
+        set
+        {
+            if (_remainingMovement != value)
+            {
+                Debug.Log($"[RemainingMovement] Changed from {_remainingMovement} to {value}. Stack: {UnityEngine.StackTraceUtility.ExtractStackTrace()}");
+            }
+            _remainingMovement = value;
+        }
+    }
     public bool turnStarted = false;
     public int armorClass;
 
@@ -226,15 +238,20 @@ public class BoxMover : MonoBehaviour, ICombatant, IEquipmentUser
         CheckForProximityCombat();
 
         // Telegraph preview for targeted spells
+        // Telegraph preview for targeted spells
         if(AbilityUI.Instance.CurrentPhase == PlayerTurnPhase.WaitingForTarget)
         {
             Vector3 mouseWorld = GetMouseWorld();
             Vector3Int gridPos = grid.WorldToGrid(mouseWorld);
 
             SpellAbility spell = AbilityUI.Instance.selectedSpell;
+            Debug.Log($"[Telegraph] CurrentPhase=WaitingForTarget, spell={spell?.definition?.displayName ?? "NULL"}, telegraphStyle={spell?.definition?.telegraphStyle}");
+
             if (spell != null)
             {
                 List<Vector3Int> affectedCells = new();
+
+                Debug.Log($"[Telegraph] spell.definition.areaShape={spell.definition.areaShape}, spell.radius={spell.radius}");
 
                 // Check if cone spell
                 if (spell.definition.areaShape == SpellAreaShape.Cone)
@@ -247,16 +264,29 @@ public class BoxMover : MonoBehaviour, ICombatant, IEquipmentUser
                 {
                     List<GridNode> affectedNodes = grid.GetNodesInRadius(gridPos, spell.radius);
                     foreach (var node in affectedNodes)
-                        affectedCells.Add(node.gridPos);
+                    affectedCells.Add(node.gridPos);
                     Debug.Log($"[Radius Telegraph] Affected cells: {affectedCells.Count}");
+                }
+                else
+                {
+                    Debug.LogWarning($"[Telegraph] Spell has no area shape (not cone) and radius={spell.radius}");
                 }
 
                 if (affectedCells.Count > 0){
-                    Debug.Log($"[Telegraph] Showing {affectedCells.Count} cells");
+                    Debug.Log($"[Telegraph] Calling Show() with {affectedCells.Count} cells, telegraphStyle={spell.definition.telegraphStyle}");
                     spellTelegrapher.Show(grid, affectedCells, spell.definition.telegraphStyle);
                 }
+                else
+                {
+                    Debug.LogWarning($"[Telegraph] No affected cells to show!");
+                }
+            }
+            else
+            {
+                Debug.LogWarning($"[Telegraph] selectedSpell is NULL!");
             }
         }
+
         else
         {
             // Clear telegraph when NOT targeting
@@ -515,6 +545,23 @@ public class BoxMover : MonoBehaviour, ICombatant, IEquipmentUser
 
         GameStateManager.Instance.EnterCombat();
 
+        // Cancel any ongoing party movement when combat triggers
+        if (PartyMovementManager.Instance != null)
+        {
+            PartyMovementManager.Instance.StopPartyMovement();
+            Debug.Log("[CheckForProximityCombat] Stopped PartyMovementManager");
+        }
+
+        foreach (var participant in participants)
+        {
+            if (participant is BoxMover boxMover)
+            {
+                boxMover.RemainingMovement = 0;
+                boxMover.HasMove = false;
+                Debug.Log($"[CheckForProximityCombat] Reset {boxMover.Name} RemainingMovement to 0");
+            }
+        }        
+
         // Reset per-combat feature usage
         SecondWindUsedThisCombat = false;
         ActionSurgeUsedThisCombat = false;
@@ -540,6 +587,18 @@ public class BoxMover : MonoBehaviour, ICombatant, IEquipmentUser
         HasAction = true;
         HasBonusAction = true;
         RemainingMovement = Speed;
+        Debug.Log($"[StartTurn] Set RemainingMovement={RemainingMovement}, Speed={Speed}, HasMove={HasMove}");
+
+        // Tell CombatUIManager who the active player is =====
+        if (CombatUIManager.Instance != null)
+        {
+            CombatUIManager.Instance.SetActivePlayer(this);
+            Debug.Log($"[StartTurn] Set CombatUIManager.currentPlayer to {this.Name}");
+        }
+
+        Debug.Log($"[StartTurn] THIS BoxMover: {this.Name}");
+        Debug.Log($"[StartTurn] CombatUIManager.currentPlayer: {CombatUIManager.Instance?.CurrentPlayer?.Name ?? "NULL"}");
+        Debug.Log($"[StartTurn] Are they the same? {this == CombatUIManager.Instance?.CurrentPlayer}");
 
         AbilityUI.Instance.CurrentPhase = PlayerTurnPhase.WaitingForAction;
 
@@ -549,6 +608,7 @@ public class BoxMover : MonoBehaviour, ICombatant, IEquipmentUser
         );
 
         statusManager.ProcessTurnStart();
+        CombatUIManager.Instance?.RefreshCombatUI();
     }
 
     public void EndTurn()

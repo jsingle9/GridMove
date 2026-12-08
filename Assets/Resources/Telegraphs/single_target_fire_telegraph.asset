@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: single_target_fire_telegraph
   m_EditorClassIdentifier: Assembly-CSharp::TelegraphStyle
   tilePrefab: {fileID: 7956850719728174681, guid: 3817c44710f0f4e63b1d4b00b0cf7a48, type: 3}
-  color: {r: 1, g: 0.3, b: 0.1, a: 0.5}
+  color: {r: 0.9811321, g: 0.58592343, b: 0.06941971, a: 0.8509804}
   scale: {x: 1, y: 1, z: 1}
   duration: 1.8

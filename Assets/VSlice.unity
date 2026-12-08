@@ -12701,7 +12701,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 80fa04893d6e24961b6a6da3001c4ecd, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionSystem
-  defaultInteractionRange: 1.5
+  interactionRange: 2
 --- !u!1 &664656116
 GameObject:
   m_ObjectHideFlags: 0
@@ -23345,7 +23345,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2224441909523504733, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 300
+      value: 350
       objectReference: {fileID: 0}
     - target: {fileID: 2224441909523504733, guid: 8e0b978f2b04d401ab1b61666b03f840, type: 3}
       propertyPath: m_AnchoredPosition.y
