@@ -16,7 +16,9 @@ public class CombatUIManager : MonoBehaviour
     [SerializeField] private AbilityButtonUI[] abilityButtons;
     [SerializeField] private Button endTurnButton;
 
-    private BoxMover currentPlayer;
+    public BoxMover currentPlayer {get; private set;}
+
+    public BoxMover CurrentPlayer => currentPlayer;
 
     [SerializeField] private int maxLogLines = 8;
     private readonly Queue<string> logQueue = new Queue<string>();
@@ -47,6 +49,7 @@ public class CombatUIManager : MonoBehaviour
         if (CombatManager.Instance == null || !CombatManager.Instance.IsPlayerActive())
             return;
 
+        Debug.Log($"[CombatUIManager.Update] About to call UpdateResourceDisplay. currentPlayer={currentPlayer?.Name ?? "NULL"}, RemainingMovement={currentPlayer?.RemainingMovement ?? -1}");
         UpdateResourceDisplay();
         UpdateAbilityButtons();
     }
@@ -84,6 +87,13 @@ public class CombatUIManager : MonoBehaviour
         {
             RefreshCombatUI();
         }
+    }
+
+    public void SetActivePlayer(BoxMover player)
+    {
+        currentPlayer = player;
+        Debug.Log($"[CombatUIManager.SetActivePlayer] Set currentPlayer to {player?.Name ?? "NULL"}");
+        RefreshCombatUI();
     }
 
     public void OnCombatStart()
@@ -124,7 +134,7 @@ public class CombatUIManager : MonoBehaviour
             combatUIPanel.SetActive(false);
     }
 
-    void RefreshCombatUI()
+    public void RefreshCombatUI()
     {
         if (currentPlayer == null)
             return;
@@ -136,7 +146,12 @@ public class CombatUIManager : MonoBehaviour
     void UpdateResourceDisplay()
     {
         if (currentPlayer == null)
+        {
+            Debug.LogWarning("[UpdateResourceDisplay] currentPlayer is NULL!");
             return;
+        }
+
+        Debug.Log($"[UpdateResourceDisplay] currentPlayer={currentPlayer.Name}, RemainingMovement={currentPlayer.RemainingMovement}, Speed={currentPlayer.Speed}");
 
         if (actionPointsText != null)
             actionPointsText.text = $"Action: {(currentPlayer.HasAction ? "✓" : "✗")}";
@@ -145,7 +160,11 @@ public class CombatUIManager : MonoBehaviour
             bonusActionText.text = $"Bonus: {(currentPlayer.HasBonusAction ? "✓" : "✗")}";
 
         if (movementText != null)
-            movementText.text = $"Move: {currentPlayer.RemainingMovement}/{currentPlayer.Speed}";
+        {
+            string displayText = $"Move: {currentPlayer.RemainingMovement}/{currentPlayer.Speed}";
+            Debug.Log($"[UpdateResourceDisplay] Setting movementText to: {displayText}");
+            movementText.text = displayText;
+        }
     }
 
     void UpdateAbilityButtons()
