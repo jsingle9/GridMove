@@ -8,28 +8,23 @@ public class TileVisual : MonoBehaviour
 
     [SerializeField] private string sortingLayerName = "Highlight";
     [SerializeField] private int baseSortingOrder = 0;
-    [SerializeField] private int highlightSortingOrder = 2;
+    [SerializeField] private int highlightSortingOrder = 4;
 
     void Awake()
     {
         sr = GetComponent<SpriteRenderer>();
-        //Debug.Log($"[TileVisual.Awake] {gameObject.name}: sr={sr?.gameObject.name ?? "null"}");
-
         if (sr != null)
         {
             sr.sortingLayerName = sortingLayerName;
             sr.sortingOrder = baseSortingOrder;
-          //  Debug.Log($"[TileVisual.Awake] Set sorting layer to '{sortingLayerName}' order {baseSortingOrder}");
         }
     }
 
     public void SetBaseColor(Color color)
     {
         baseColor = color;
-
         if(!isHighlighted)
           sr.color = color;
-
     }
 
     public void Highlight()
@@ -50,16 +45,7 @@ public class TileVisual : MonoBehaviour
 
     public void ClearHighlight()
     {
-        //Debug.Log($"[TileVisual.ClearHighlight] Called on {gameObject.name}");
         isHighlighted = false;
-
-        /*if (sr == null)
-        {
-            Debug.LogError($"[TileVisual.ClearHighlight] SpriteRenderer is null!");
-            return;
-        }*/
-
-        //Debug.Log($"[TileVisual.ClearHighlight] Setting color to {baseColor}");
         sr.color = baseColor;
     }
 }

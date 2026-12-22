@@ -175,7 +175,7 @@ public class GridController : MonoBehaviour
         {
             if(BlocksLineOfSight(line[i]))
             {
-                Debug.Log($"LoS blocked at {line[i]} between {from} and {to}");
+                //Debug.Log($"LoS blocked at {line[i]} between {from} and {to}");
                 return false;
             }
         }
