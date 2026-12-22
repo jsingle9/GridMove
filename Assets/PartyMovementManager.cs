@@ -73,6 +73,7 @@ public class PartyMovementManager : MonoBehaviour
         }
 
         bool isExplorationMode = GameStateManager.Instance.CurrentGameState == GameState.FreeExplore;
+        List<Vector3Int> reservedCells = new List<Vector3Int>(); // Track cells reserved for this movement
 
         // Leader goes to target, followers get spaced behind in formation
         for (int memberIndex = 0; memberIndex < partyMembers.Count; memberIndex++)
@@ -92,23 +93,19 @@ public class PartyMovementManager : MonoBehaviour
             if (memberIndex > 0)
             {
                 // Followers: space them out in a line behind the leader
-                // Calculate direction from leader's current position to target
                 Vector3Int leaderPos = grid.WorldToGrid(partyMembers[0].GetWorldPosition());
                 Vector3Int direction = targetCell - leaderPos;
 
-                // Normalize direction to get a direction vector
                 Vector3Int normalized = new Vector3Int(
                     direction.x != 0 ? (direction.x > 0 ? 1 : -1) : 0,
                     direction.y != 0 ? (direction.y > 0 ? 1 : -1) : 0,
                     0
                 );
 
-                // Place each follower offset from leader based on their index
-                // Follower 1 goes 1 cell back, Follower 2 goes 2 cells back, etc.
                 destination = targetCell - (normalized * memberIndex);
 
-                // If that position isn't walkable, try to find nearby alternative
-                if (!grid.IsWalkable(destination))
+                // FIX: Check if this destination is walkable AND not reserved by another follower
+                if (!grid.IsWalkable(destination) || reservedCells.Contains(destination))
                 {
                     // Try adjacent cells
                     Vector3Int[] adjacent = new Vector3Int[]
@@ -122,7 +119,7 @@ public class PartyMovementManager : MonoBehaviour
                     bool foundAlternative = false;
                     foreach (var alt in adjacent)
                     {
-                        if (grid.IsWalkable(alt))
+                        if (grid.IsWalkable(alt) && !reservedCells.Contains(alt) && grid.GetOccupant(alt) == null)
                         {
                             destination = alt;
                             foundAlternative = true;
@@ -138,6 +135,9 @@ public class PartyMovementManager : MonoBehaviour
                 }
             }
 
+            // Reserve this destination so other followers don't use it
+            reservedCells.Add(destination);
+
             // Create movement intent for this member
             MoveIntent intent = new MoveIntent(destination);
             List<GridNode> path = resolver.Resolve(intent, startNode);
@@ -145,6 +145,7 @@ public class PartyMovementManager : MonoBehaviour
             if (path == null || path.Count == 0)
             {
                 Debug.Log($"[PartyMovement] {member.Name} has no path to {destination}");
+                reservedCells.Remove(destination); // Un-reserve if path fails
                 continue;
             }
 
@@ -154,7 +155,6 @@ public class PartyMovementManager : MonoBehaviour
             // In exploration mode, don't limit by movement budget
             if (!isExplorationMode)
             {
-                // Clamp path to available movement (combat mode only)
                 if (moveCost > remainingMovement)
                 {
                     int allowed = remainingMovement;
@@ -162,6 +162,7 @@ public class PartyMovementManager : MonoBehaviour
                     if (allowed <= 0)
                     {
                         Debug.Log($"[PartyMovement] {member.Name} has no movement remaining");
+                        reservedCells.Remove(destination);
                         continue;
                     }
 
@@ -172,6 +173,7 @@ public class PartyMovementManager : MonoBehaviour
                     if (path == null || path.Count == 0)
                     {
                         Debug.Log($"[PartyMovement] {member.Name} cannot reach target within movement budget");
+                        reservedCells.Remove(destination);
                         continue;
                     }
 
@@ -213,7 +215,7 @@ public class PartyMovementManager : MonoBehaviour
 
         Debug.Log($"[PartyMovement] Started movement for {currentMovements.Count} party members to {targetCell}");
     }
-
+    
     private void Update()
     {
         if (!isPartyMoving || currentMovements.Count == 0)
