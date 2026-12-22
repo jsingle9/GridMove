@@ -137,11 +137,21 @@ public class AbilityUI : MonoBehaviour
 
     public void BeginTargetingForSelectedAbility(string sourceTag)
     {
+        // CRITICAL FIX: Sync player reference from PartyManager before proceeding
+        if (player == null && PartyManager.Instance != null)
+        {
+            player = PartyManager.Instance.ActiveMember;
+            Debug.LogWarning("[BeginTargetingForSelectedAbility] Player was null, synced from PartyManager");
+        }
+
         if (selectedAbility == null || player == null || grid == null)
+        {
+            Debug.LogError($"[BeginTargetingForSelectedAbility] FAILED: ability={selectedAbility?.AbilityName ?? "NULL"}, player={player?.Name ?? "NULL"}, grid={grid}");
             return;
+        }
 
         grid.ClearAllHighlights();
-
+        Debug.Log("***+++BeginTargetingForSelectedAbility fired+++***");
         Debug.Log(
             $"[ABILITY ENTRY] source={sourceTag} " +
             $"abilityName={selectedAbility.AbilityName} " +
@@ -150,16 +160,6 @@ public class AbilityUI : MonoBehaviour
             $"user={player.Name}"
         );
 
-        /*
-         * Attack range now depends on the currently equipped weapon:
-         *
-         * - Melee weapon: remaining movement + 1 tile.
-         * - Ranged weapon: equipped weapon range.
-         *
-         * BoxMover/IntentExecutor still perform the authoritative
-         * pathfinding, movement-cost, range, and line-of-sight checks
-         * after the target is clicked.
-         */
         if (selectedAbility is AttackAbility attackAbility)
         {
             attackAbility.RefreshTargetingRange(player);
@@ -173,19 +173,29 @@ public class AbilityUI : MonoBehaviour
         targetingSystem.HighlightValidTargets(selectedAbility, player);
 
         Debug.Log("[BeginTargetingForSelectedAbility] HighlightValidTargets completed");
-
-        // Highlight valid targets for all ability types
-        /*targetingSystem.HighlightValidTargets(
-            selectedAbility,
-            player
-        );*/
     }
 
     public void TryActivateAbilitySlot(int slot, string sourceTag)
     {
+        // Sync player from PartyManager if null
+        if (player == null && PartyManager.Instance != null)
+        {
+            player = PartyManager.Instance.ActiveMember;
+            Debug.LogWarning("[TryActivateAbilitySlot] Player was null, synced from PartyManager");
+        }
+
+        // DON'T re-trigger if we're already targeting this ability
+        if (CurrentPhase == PlayerTurnPhase.WaitingForTarget && selectedAbility != null)
+        {
+            Debug.Log("[TryActivateAbilitySlot] Already in targeting phase, ignoring duplicate call");
+            return;
+        }
+
+        Debug.Log($"[TryActivateAbilitySlot] CALLED - slot={slot}, player={player?.Name ?? "NULL"}, selectedAbility={selectedAbility?.AbilityName ?? "NULL"}");
+
         if (player == null)
         {
-            Debug.LogWarning("TryActivateAbilitySlot: player is null.");
+            Debug.LogError("TryActivateAbilitySlot: player is null and PartyManager unavailable.");
             return;
         }
 
@@ -204,8 +214,11 @@ public class AbilityUI : MonoBehaviour
         }
 
         selectedAbility = ability;
-
-        grid?.ClearAllHighlights();
+        // Only clear highlights when ENTERING targeting phase, not repeatedly
+        if (CurrentPhase != PlayerTurnPhase.WaitingForTarget)
+        {
+            grid?.ClearAllHighlights();
+        }
 
         Debug.Log(
             $"[ABILITY ACTIVATE] source={sourceTag} " +
@@ -218,8 +231,11 @@ public class AbilityUI : MonoBehaviour
             ability.targetingMode == TargetingMode.Self ||
             ability.Range <= 0f;
 
+        Debug.Log($"[TryActivateAbilitySlot] selfCast={selfCast}");
+
         if (selfCast)
         {
+            Debug.Log($"[TryActivateAbilitySlot] Self-casting {ability.AbilityName}");
             TargetData selfTarget = new TargetData
             {
                 primaryTarget = player,
@@ -246,6 +262,7 @@ public class AbilityUI : MonoBehaviour
             return;
         }
 
+        Debug.Log($"[TryActivateAbilitySlot] NOT self-cast, entering targeting phase");
         CurrentPhase = PlayerTurnPhase.WaitingForTarget;
 
         BeginTargetingForSelectedAbility(sourceTag);
@@ -299,5 +316,5 @@ public class AbilityUI : MonoBehaviour
         player = newMember;
         RefreshAbilityButtons();
         Debug.Log($"[AbilityUI] Party member changed to {newMember?.Name}");
-    }    
+    }
 }

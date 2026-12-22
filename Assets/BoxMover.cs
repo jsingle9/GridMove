@@ -558,9 +558,9 @@ public class BoxMover : MonoBehaviour, ICombatant, IEquipmentUser
             {
                 boxMover.RemainingMovement = 0;
                 boxMover.HasMove = false;
-                Debug.Log($"[CheckForProximityCombat] Reset {boxMover.Name} RemainingMovement to 0");
+                //Debug.Log($"[CheckForProximityCombat] Reset {boxMover.Name} RemainingMovement to 0");
             }
-        }        
+        }
 
         // Reset per-combat feature usage
         SecondWindUsedThisCombat = false;
@@ -736,6 +736,8 @@ public class BoxMover : MonoBehaviour, ICombatant, IEquipmentUser
          * melee movement was queued. IntentExecutor holds its own pending
          * target/ability state and will resolve the attack after movement.
          */
+
+         
         if (result.Success)
         {
             spellTelegrapher.Clear();

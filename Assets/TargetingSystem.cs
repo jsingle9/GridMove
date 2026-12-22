@@ -159,12 +159,12 @@ public class TargetingSystem
 
     bool IsEnemy(ICombatant a, ICombatant b)
     {
-        return a.GetType() != b.GetType();
+        return a.IsPlayerControlled() != b.IsPlayerControlled();
     }
 
     bool IsAlly(ICombatant a, ICombatant b)
     {
-        return a.GetType() == b.GetType();
+        return a.IsPlayerControlled() == b.IsPlayerControlled() && a != b;
     }
 
     public List<ICombatant> GetValidTargets(Ability ability, ICombatant user)

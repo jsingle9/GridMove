@@ -38,41 +38,49 @@ public class AbilityButtonUI : MonoBehaviour
     public void SetAbility(Ability ability, int slot)
     {
         Debug.Log($"SetAbility slot={slot} ability={(ability != null ? ability.AbilityName : "null")}");
-        player = AbilityUI.Instance != null ? AbilityUI.Instance.player : null;
 
-        currentAbility = ability;
-        abilitySlot = slot;
-
-        if (ability != null)
+        // Don't re-fetch player here; trust that AbilityUI is managing it
+        if (AbilityUI.Instance != null)
         {
-            if(abilityNameText != null){
+            currentAbility = ability;
+            abilitySlot = slot;
 
-                abilityNameText.text = $"[{slot + 1}] {ability.AbilityName}";
-                Debug.Log($"[SetAbility:TEXT] set to '{abilityNameText.text}' on {abilityNameText.name}");
+            if (ability != null)
+            {
+                if(abilityNameText != null){
+                    abilityNameText.text = $"[{slot + 1}] {ability.AbilityName}";
+                    Debug.Log($"[SetAbility:TEXT] set to '{abilityNameText.text}' on {abilityNameText.name}");
+                }
+                if(costText != null)
+                    costText.text = ability.CostType.ToString();
+
+                if(button != null)
+                {
+                    // Use AbilityUI.Instance.player for consistency
+                    bool canUse = AbilityUI.Instance.player != null && ability.CanUse(AbilityUI.Instance.player);
+                    button.interactable = canUse;
+                    Debug.Log($"[SetAbility] Button interactable={canUse}");
+                }
             }
-            if(costText != null)
-                costText.text = ability.CostType.ToString();
+            else
+            {
+                if(abilityNameText != null){
+                    abilityNameText.text = $"[{slot + 1}] Empty";
+                    Debug.Log($"[SetAbility:TEXT] set to '{abilityNameText.text}' on {abilityNameText.name}");
+                }
+                if(costText != null)
+                    costText.text = "";
 
-            if(button != null)
-                button.interactable = player != null && ability.CanUse(player);
-        }
-        else
-        {
-            if(abilityNameText != null){
-                abilityNameText.text = $"[{slot + 1}] Empty";
-                Debug.Log($"[SetAbility:TEXT] set to '{abilityNameText.text}' on {abilityNameText.name}");
+                if(button != null)
+                    button.interactable = false;
             }
-            if(costText != null)
-                costText.text = "";
-
-            if(button != null)
-                button.interactable = false;
         }
     }
 
     public void OnButtonClicked()
     {
         Debug.Log($"Button clicked. slot={abilitySlot}, ability={(currentAbility != null ? currentAbility.AbilityName : "null")}");
-        AbilityUI.Instance.TryActivateAbilitySlot(abilitySlot, "BUTTON");
+        if (AbilityUI.Instance != null)
+            AbilityUI.Instance.TryActivateAbilitySlot(abilitySlot, "BUTTON");
     }
 }
