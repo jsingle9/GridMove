@@ -72,8 +72,30 @@ public class PartyMovementManager : MonoBehaviour
             return;
         }
 
+        // FIX: Temporarily remove all party members from grid occupancy
+        // so they don't block each other's pathfinding
+        foreach (var member in partyMembers)
+        {
+            grid.UnregisterCombatant(member);
+        }
+
+        // FIX: Sync all open doors BEFORE pathfinding so all 3 members see the same grid state
+        Door[] doors = FindObjectsByType<Door>(FindObjectsSortMode.None);
+        foreach (Door door in doors)
+        {
+            if (door.IsOpen)
+            {
+                Vector3Int doorCell = grid.WorldToGrid(door.transform.position);
+                if (!grid.IsWalkable(doorCell))
+                {
+                    grid.SetWalkable(doorCell, true);
+                    Debug.Log($"[PartyMovement] Pre-sync: Marked open door at {doorCell} as walkable");
+                }
+            }
+        }
+
         bool isExplorationMode = GameStateManager.Instance.CurrentGameState == GameState.FreeExplore;
-        List<Vector3Int> reservedCells = new List<Vector3Int>(); // Track cells reserved for this movement
+        List<Vector3Int> reservedCells = new List<Vector3Int>();
 
         // Leader goes to target, followers get spaced behind in formation
         for (int memberIndex = 0; memberIndex < partyMembers.Count; memberIndex++)
@@ -104,7 +126,7 @@ public class PartyMovementManager : MonoBehaviour
 
                 destination = targetCell - (normalized * memberIndex);
 
-                // FIX: Check if this destination is walkable AND not reserved by another follower
+                // Check if this destination is walkable AND not reserved by another follower
                 if (!grid.IsWalkable(destination) || reservedCells.Contains(destination))
                 {
                     // Try adjacent cells
@@ -140,12 +162,12 @@ public class PartyMovementManager : MonoBehaviour
 
             // Create movement intent for this member
             MoveIntent intent = new MoveIntent(destination);
-            List<GridNode> path = resolver.Resolve(intent, startNode);
+            List<GridNode> path = resolver.Resolve(intent, startNode, member);
 
             if (path == null || path.Count == 0)
             {
                 Debug.Log($"[PartyMovement] {member.Name} has no path to {destination}");
-                reservedCells.Remove(destination); // Un-reserve if path fails
+                reservedCells.Remove(destination);
                 continue;
             }
 
@@ -199,6 +221,13 @@ public class PartyMovementManager : MonoBehaviour
             Debug.Log($"[PartyMovement] {member.Name} (index {memberIndex}) -> destination {destination}");
         }
 
+        // After collecting all movements, re-register everyone
+        foreach (var member in partyMembers)
+        {
+            grid.RegisterCombatant(member);
+        }
+        
+
         if (currentMovements.Count == 0)
         {
             Debug.Log("[PartyMovement] No party members could move to target");
@@ -211,29 +240,40 @@ public class PartyMovementManager : MonoBehaviour
         {
             movement.IsMoving = true;
             movement.Member.mover.StartPath(movement.Path);
+            Debug.Log($"[PartyMovement] Started path for {movement.Member.Name}, IsMoving={movement.Member.mover.IsMoving}");
         }
 
         Debug.Log($"[PartyMovement] Started movement for {currentMovements.Count} party members to {targetCell}");
     }
-    
+
     private void Update()
     {
         if (!isPartyMoving || currentMovements.Count == 0)
+        {
+            if (isPartyMoving)
+                Debug.Log("[PartyMovement.Update] Early return: currentMovements.Count = " + currentMovements.Count);
             return;
+        }
 
         // Check if all party members have finished moving
         bool anyMoving = false;
         foreach (var movement in currentMovements)
         {
-            if (movement.Member.mover.IsMoving)
+            bool isMoving = movement.Member.mover.IsMoving;
+            Debug.Log($"[PartyMovement.Update] {movement.Member.Name}: IsMoving={isMoving}");
+
+            if (isMoving)
             {
                 anyMoving = true;
                 break;
             }
         }
 
+        Debug.Log($"[PartyMovement.Update] anyMoving={anyMoving}");
+
         if (!anyMoving)
         {
+            Debug.Log("[PartyMovement.Update] Calling FinishPartyMovement!");
             FinishPartyMovement();
         }
     }

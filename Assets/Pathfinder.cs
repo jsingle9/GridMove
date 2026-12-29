@@ -62,9 +62,19 @@ public class Pathfinder{
                     continue;
 
                 // FOOTPRINT-AWARE occupancy/walkability check
+                // Ignore all player-controlled units (they're all moving simultaneously)
+                // Only check for enemy occupancy
+                ICombatant occupant = grid.GetOccupant(neighbor.gridPos);
+                if (occupant != null && occupant != moverCombatant && occupant.IsPlayerControlled())
+                {
+                    // Skip this cell - friendly unit in the way
+                    continue;
+                }
+
+                // Now check walkability and footprint
                 if (!grid.CanOccupyFootprint(neighbor.gridPos, footprint.x, footprint.y, moverCombatant))
                     continue;
-
+                    
                 int stepCost = grid.GetMovementCost(neighbor.gridPos);
                 if (stepCost <= 0) stepCost = 1;
 

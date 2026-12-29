@@ -14,7 +14,8 @@ public class IntentResolver
 
     public List<GridNode> Resolve(
         Intent intent,
-        GridNode actorNode
+        GridNode actorNode,
+        ICombatant moverCombatant = null
     )
     {
         if(intent is MoveIntent move)
@@ -24,7 +25,8 @@ public class IntentResolver
                 grid.GridToWorld(move.targetCell)
             );
 
-            return pathfinder.FindPath(actorNode, target);
+            // Pass moverCombatant so pathfinder ignores this unit's occupancy
+            return pathfinder.FindPath(actorNode, target, moverCombatant, Vector2Int.one);
         }
 
         if(intent is AttackIntent attack)
