@@ -38,6 +38,13 @@ public class InteractionSystem : MonoBehaviour
 
     private void UpdateNearbyInteractables()
     {
+        // Update player reference every frame
+        if (PartyManager.Instance != null)
+        {
+            player = PartyManager.Instance.ActiveMember as ICombatant;
+        }
+        
+        // make sure boxMover and Grid exist in this context
         if (player == null || grid == null)
             return;
 

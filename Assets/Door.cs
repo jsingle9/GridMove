@@ -111,7 +111,16 @@ public class Door : MonoBehaviour, IDoorInteractable
     public void Interact(ICombatant interactor)
     {
         Debug.Log("Door.Interact() called!");
+
+        // Open the door (OpenDoor already handles SetWalkable)
         ToggleDoor();
+
+        // Extra safety: ensure the grid knows this door is open
+        if (isOpen && gridController != null)
+        {
+            gridController.SetWalkable(doorGridPosition, true);
+            Debug.Log($"[Door.Interact] Confirmed walkable at {doorGridPosition}");
+        }
     }
 
     public Vector3Int GetGridPosition()
