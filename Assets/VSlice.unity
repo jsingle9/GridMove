@@ -22455,6 +22455,26 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1770832546}
     m_Modifications:
+    - target: {fileID: 1743640572553337306, guid: 024dd190f0809419a9aa41f8a3f3dc7f, type: 3}
+      propertyPath: m_fontSize
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 1743640572553337306, guid: 024dd190f0809419a9aa41f8a3f3dc7f, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: 8a89fa14b10d46a99122fd4f73fca9a2, type: 2}
+    - target: {fileID: 1743640572553337306, guid: 024dd190f0809419a9aa41f8a3f3dc7f, type: 3}
+      propertyPath: m_fontSizeBase
+      value: 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 1743640572553337306, guid: 024dd190f0809419a9aa41f8a3f3dc7f, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: 2140474, guid: 8a89fa14b10d46a99122fd4f73fca9a2, type: 2}
+    - target: {fileID: 1743640572553337306, guid: 024dd190f0809419a9aa41f8a3f3dc7f, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2525991616493656145, guid: 024dd190f0809419a9aa41f8a3f3dc7f, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -22558,6 +22578,10 @@ PrefabInstance:
     - target: {fileID: 7811818863383318147, guid: 024dd190f0809419a9aa41f8a3f3dc7f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8201613075519184728, guid: 024dd190f0809419a9aa41f8a3f3dc7f, type: 3}
+      propertyPath: m_text
+      value: New Text
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

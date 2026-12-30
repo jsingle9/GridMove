@@ -19,7 +19,7 @@ MonoBehaviour:
 '
   consumable: 0
   weaponType: 1
-  range: 6
+  range: 12
   damageBonus: 0
   damageDice: 1d6
   versatileDamageDice: 
