@@ -265,15 +265,23 @@ public class AttackAbility : Ability
 
         TryPlayActionFlash(user);
 
-        int roll = DiceRoller.RollD20();
-        int total = roll + user.AttackBonus;
+        // FIX: Ranged attacks in melee range have disadvantage
+        RollMode rollMode = RollMode.Normal;
+        if (isRanged && HasEnemiesInMeleeRange(user))
+        {
+            rollMode = RollMode.Disadvantage;
+            Debug.Log($"{user} firing ranged weapon while in melee range - DISADVANTAGE");
+        }
 
-        bool critical = roll == 20;
+        D20RollResult rollResult = DiceRoller.RollD20(rollMode);
+        int total = rollResult.KeptDie + user.AttackBonus;
+
+        bool critical = rollResult.KeptDie == 20;
         bool hit = critical || total >= target.ArmorClass;
 
         Debug.Log(
             $"{user} {attackVerb} {target} | " +
-            $"roll {roll} + {user.AttackBonus} = {total} " +
+            $"roll {rollResult.KeptDie} (mode: {rollResult.Mode}) + {user.AttackBonus} = {total} " +
             $"vs AC {target.ArmorClass}"
         );
 
@@ -285,7 +293,7 @@ public class AttackAbility : Ability
                 user.Name,
                 target.Name,
                 false,
-                roll,
+                rollResult.KeptDie,
                 total,
                 target.ArmorClass
             );
@@ -306,7 +314,6 @@ public class AttackAbility : Ability
         Debug.Log($"Hit for {damage} damage");
         target.TakeDamage(damage);
 
-        // Show damage telegraph based on weapon type
         if (weapon != null && weapon.telegraphStyle != null)
         {
             DamageTelegraphSystem telegraphSystem = Object.FindFirstObjectByType<DamageTelegraphSystem>();
@@ -320,7 +327,7 @@ public class AttackAbility : Ability
             user.Name,
             target.Name,
             true,
-            roll,
+            rollResult.KeptDie,
             total,
             target.ArmorClass,
             damage
@@ -394,5 +401,44 @@ public class AttackAbility : Ability
             monoBehaviour.GetComponent<CombatantActionFlash>();
 
         flash?.PlayFlash();
+    }
+
+    private bool HasEnemiesInMeleeRange(ICombatant user)
+    {
+        if (user == null)
+            return false;
+
+        GridController grid = GridRegistry.Grid;
+        if (grid == null)
+            return false;
+
+        Vector3Int userCell = grid.WorldToGrid(user.GetWorldPosition());
+
+        // Check all adjacent cells (melee range = 1)
+        Vector3Int[] adjacentCells = new Vector3Int[]
+        {
+            userCell + Vector3Int.up,
+            userCell + Vector3Int.down,
+            userCell + Vector3Int.left,
+            userCell + Vector3Int.right,
+            userCell + new Vector3Int(-1, 1, 0),   // up-left
+            userCell + new Vector3Int(1, 1, 0),   // up-right
+            userCell + new Vector3Int(-1, -1, 0), // down-left
+            userCell + new Vector3Int(1, -1, 0)   // down-right
+        };
+
+        foreach (Vector3Int cell in adjacentCells)
+        {
+            ICombatant occupant = grid.GetOccupant(cell);
+
+            // If there's an enemy in adjacent cell, we're in melee range
+            if (occupant != null && occupant.IsPlayerControlled() == false && !occupant.IsDead())
+            {
+                Debug.Log("Inside HasEnemiesInMeleeRange() return true block");
+                return true;
+            }
+        }
+
+        return false;
     }
 }
