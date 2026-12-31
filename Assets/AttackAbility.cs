@@ -271,6 +271,8 @@ public class AttackAbility : Ability
         {
             rollMode = RollMode.Disadvantage;
             Debug.Log($"{user} firing ranged weapon while in melee range - DISADVANTAGE");
+            // Note the disadvantage in the combat logs
+            CombatUIManager.Instance?.AddLog($"{user.Name} fires at disadvantage (enemies in melee range)");
         }
 
         D20RollResult rollResult = DiceRoller.RollD20(rollMode);

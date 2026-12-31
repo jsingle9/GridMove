@@ -25,7 +25,16 @@ public class SpellButton : MonoBehaviour
         onSelected = callback;
 
         if (spellNameText != null)
+        {
             spellNameText.text = spell.AbilityName;
+
+            // Position spell name at top
+            RectTransform nameRect = spellNameText.GetComponent<RectTransform>();
+            if (nameRect != null)
+            {
+                nameRect.anchoredPosition = new Vector2(0, 8);  // Move up slightly
+            }
+        }
 
         if (costText != null)
         {
@@ -35,6 +44,14 @@ public class SpellButton : MonoBehaviour
                 costText.text = "Cantrip";
             else
                 costText.text = $"Level {level}";
+
+            // Position cost label below spell name
+            RectTransform costRect = costText.GetComponent<RectTransform>();
+            if (costRect != null)
+            {
+                costRect.anchoredPosition = new Vector2(0, -8);  // Move down
+                costRect.sizeDelta = new Vector2(140, 15);       // Make it smaller
+            }
         }
 
         if (button != null)
